@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="meta.title">Multi-Agent — แนวคิด วิธีทำงาน และเดโม</title>
+  <meta name="description" content="Interactive bilingual (TH/EN) guide to multi-agent AI: sub-agents, the Orchestrator-Worker pattern, trade-offs, BMAD, use cases, and two live demos." />
+  <meta name="color-scheme" content="light" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Multi-Agent 101 — Concepts, How It Works & Demos" />
+  <meta property="og:description" content="Sub-agent vs multi-agent vs agent team, the Orchestrator-Worker pattern, trade-offs, BMAD, and two interactive demos." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>" />
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
+
+  <!-- ============================ HEADER / NAV ============================ -->
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">🤝</span>
+        <span class="brand-text">
+          <span class="brand-name" data-i18n="brand.name">Multi-Agent 101</span>
+          <span class="brand-tag" data-i18n="brand.tag">เรียนรู้ + ลองเล่น</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#terms" data-i18n="nav.terms">คำศัพท์</a>
+        <a href="#pattern" data-i18n="nav.pattern">Pattern</a>
+        <a href="#tradeoffs" data-i18n="nav.tradeoffs">ข้อดี/ข้อเสีย</a>
+        <a href="#bmad" data-i18n="nav.bmad">BMAD</a>
+        <a href="#usecases" data-i18n="nav.usecases">Use Cases</a>
+        <a href="#demos" data-i18n="nav.demo">เดโม</a>
+      </nav>
+
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button type="button" data-set-lang="th" class="lang-btn is-active">TH</button>
+        <button type="button" data-set-lang="en" class="lang-btn">EN</button>
+      </div>
+
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================================ HERO ============================== -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <p class="kicker" data-i18n="hero.eyebrow">แนวคิด · วิธีทำงาน · เดโม</p>
+          <h1 class="hero-title" data-i18n-html="hero.title">ทำความเข้าใจ <em>Multi-Agent</em> แบบลงมือลองได้จริง</h1>
+          <p class="hero-sub" data-i18n="hero.subtitle"></p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#demos" data-i18n="hero.ctaDemo">ลองเดโมเลย</a>
+            <a class="btn btn-ghost" href="#terms" data-i18n="hero.ctaLearn">เริ่มจากพื้นฐาน</a>
+          </div>
+          <ul class="hero-stats">
+            <li><b>10</b><span data-i18n="hero.statAgents"></span></li>
+            <li><b>3–10×</b><span data-i18n="hero.statSpeed"></span></li>
+            <li><b>~15×</b><span data-i18n="hero.statTokens"></span></li>
+          </ul>
+        </div>
+
+        <!-- Animated mini orchestrator diagram -->
+        <div class="hero-diagram reveal" aria-hidden="true">
+          <div class="mini-lead">🎯 <span data-i18n="s2.leadAgent">Lead</span></div>
+          <div class="mini-links"><i></i><i></i><i></i></div>
+          <div class="mini-workers">
+            <div class="mini-w" style="--d:0s">🔧</div>
+            <div class="mini-w" style="--d:.4s">🔧</div>
+            <div class="mini-w" style="--d:.8s">🔧</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= 1 · TERMINOLOGY ========================= -->
+    <section id="terms" class="section">
+      <div class="wrap">
+        <p class="kicker" data-i18n="s1.kicker"></p>
+        <h2 class="section-title" data-i18n="s1.title"></h2>
+        <p class="section-lead" data-i18n="s1.lead"></p>
+        <div class="term-grid" id="termGrid"><!-- rendered --></div>
+        <p class="key-bar" data-i18n-html="s1.key"></p>
+      </div>
+    </section>
+
+    <!-- ===================== 2 · ORCHESTRATOR-WORKER ===================== -->
+    <section id="pattern" class="section section-alt">
+      <div class="wrap">
+        <p class="kicker" data-i18n="s2.kicker"></p>
+        <h2 class="section-title" data-i18n="s2.title"></h2>
+        <p class="section-lead" data-i18n="s2.lead"></p>
+
+        <div class="diagram reveal">
+          <span class="diagram-edge diagram-edge-l" data-i18n="s2.userQuery"></span>
+          <span class="diagram-edge diagram-edge-r" data-i18n="s2.finalResult"></span>
+          <div class="diagram-lead">🎯 <span data-i18n="s2.leadAgent"></span></div>
+          <div class="diagram-links"><i></i><i></i><i></i></div>
+          <div class="diagram-workers">
+            <div class="worker"><span class="worker-top">🔧 <b data-i18n="s2.subAgent"></b> 1</span><span class="worker-meta" data-i18n="s2.subMeta"></span></div>
+            <div class="worker"><span class="worker-top">🔧 <b data-i18n="s2.subAgent"></b> 2</span><span class="worker-meta" data-i18n="s2.subMeta"></span></div>
+            <div class="worker"><span class="worker-top">🔧 <b data-i18n="s2.subAgent"></b> 3</span><span class="worker-meta" data-i18n="s2.subMeta"></span></div>
+          </div>
+        </div>
+        <p class="flow-line" data-i18n="s2.flow"></p>
+
+        <h3 class="subhead" data-i18n="s2.whenTitle"></h3>
+        <div class="when-grid" id="whenGrid"><!-- rendered --></div>
+      </div>
+    </section>
+
+    <!-- ========================= 3 · PROS / CONS ========================= -->
+    <section id="tradeoffs" class="section">
+      <div class="wrap">
+        <p class="kicker" data-i18n="s3.kicker"></p>
+        <h2 class="section-title" data-i18n="s3.title"></h2>
+        <p class="section-lead" data-i18n="s3.lead"></p>
+        <div class="proscons">
+          <div class="pc-col pc-pros reveal">
+            <h3 class="pc-head" data-i18n="s3.prosTitle"></h3>
+            <ul class="pc-list" id="prosList"></ul>
+          </div>
+          <div class="pc-col pc-cons reveal">
+            <h3 class="pc-head" data-i18n="s3.consTitle"></h3>
+            <ul class="pc-list" id="consList"></ul>
+          </div>
+        </div>
+        <p class="key-bar" data-i18n-html="s3.rule"></p>
+      </div>
+    </section>
+
+    <!-- ============================= 4 · BMAD ============================ -->
+    <section id="bmad" class="section section-alt">
+      <div class="wrap">
+        <p class="kicker" data-i18n="s4.kicker"></p>
+        <h2 class="section-title" data-i18n="s4.title"></h2>
+        <p class="section-lead" data-i18n-html="s4.lead"></p>
+
+        <div class="phases" id="phaseFlow"><!-- rendered --></div>
+        <p class="flow-line" data-i18n="s4.gate"></p>
+
+        <div class="bmad-cols">
+          <div class="aac-card reveal">
+            <h3 class="aac-head mono" data-i18n="s4.aacTitle"></h3>
+            <div class="persona-grid" id="personaGrid"><!-- rendered --></div>
+            <p class="aac-body" data-i18n="s4.aacBody"></p>
+          </div>
+          <div class="fit-card reveal">
+            <h3 class="subhead" data-i18n="s4.fitTitle"></h3>
+            <ul class="fit-list">
+              <li class="fit-yes"><span data-i18n="s4.fitYes1"></span></li>
+              <li class="fit-yes"><span data-i18n="s4.fitYes2"></span></li>
+              <li class="fit-no"><span data-i18n="s4.fitNo1"></span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="key-bar" data-i18n-html="s4.rule"></p>
+      </div>
+    </section>
+
+    <!-- ========================== 5 · USE CASES ========================= -->
+    <section id="usecases" class="section">
+      <div class="wrap">
+        <p class="kicker" data-i18n="s5.kicker"></p>
+        <h2 class="section-title" data-i18n="s5.title"></h2>
+        <p class="section-lead" data-i18n="s5.lead"></p>
+
+        <div class="usecase-layout">
+          <div class="usecase-grid" id="useCaseGrid"><!-- rendered --></div>
+          <figure class="code-card reveal">
+            <figcaption class="code-head">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+              <span class="code-path mono">~/.claude/agents/code-reviewer.md</span>
+            </figcaption>
+            <pre class="code-body mono"><code><span class="c-fence">---</span>
+<span class="c-key">name</span>: code-reviewer
+<span class="c-key">description</span>: Reviews code for
+  quality, best practices, security
+<span class="c-key">tools</span>: Read, Grep, Glob
+<span class="c-key">memory</span>: project
+<span class="c-fence">---</span>
+
+You are a senior code reviewer.
+Focus on: bugs, security, style.
+
+<span class="c-cmt"># Usage</span>
+<span class="c-prompt">&gt;</span> Review the PR diff with the
+  code-reviewer agent</code></pre>
+          </figure>
+        </div>
+        <p class="usecase-cta" data-i18n="s5.tryBuilder"></p>
+      </div>
+    </section>
+
+    <!-- ===================== DEMO 1 · ORCHESTRATION ===================== -->
+    <section id="demos" class="section section-dark">
+      <div class="wrap">
+        <p class="kicker accent" data-i18n="d1.kicker"></p>
+        <h2 class="section-title" data-i18n="d1.title"></h2>
+        <p class="section-lead" data-i18n="d1.lead"></p>
+
+        <div class="sim">
+          <div class="sim-controls">
+            <label class="field">
+              <span class="field-label" data-i18n="d1.presetLabel"></span>
+              <select id="simPreset" class="input"></select>
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="d1.queryLabel"></span>
+              <textarea id="simQuery" class="input" rows="2"></textarea>
+            </label>
+            <div class="sim-buttons">
+              <button id="simRun" class="btn btn-primary" type="button" data-i18n="d1.run"></button>
+              <button id="simReset" class="btn btn-ghost" type="button" data-i18n="d1.reset"></button>
+            </div>
+            <div class="sim-metrics">
+              <div class="metric"><b id="mAgents">0</b><span data-i18n="d1.mAgents"></span></div>
+              <div class="metric"><b id="mTokens">0</b><span data-i18n="d1.mTokens"></span></div>
+              <div class="metric"><b id="mParallel">0s</b><span data-i18n="d1.mParallel"></span></div>
+              <div class="metric"><b id="mSequential">0s</b><span data-i18n="d1.mSequential"></span></div>
+            </div>
+            <div class="compare">
+              <span class="compare-label mono" data-i18n="d1.compareLabel"></span>
+              <div class="compare-bar"><i id="barParallel" class="bp"></i></div>
+              <div class="compare-bar"><i id="barSequential" class="bs"></i></div>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div id="simLead" class="sim-lead">
+              <span class="sim-lead-icon">🎯</span>
+              <span id="simLeadMsg" class="sim-lead-msg"></span>
+            </div>
+            <div id="simAgents" class="sim-agents"><!-- agent cards injected --></div>
+            <div id="simFinal" class="sim-final" hidden>
+              <h3 class="sim-final-head" data-i18n="d1.finalTitle"></h3>
+              <p id="simFinalBody"></p>
+            </div>
+          </div>
+        </div>
+        <p class="sim-note mono" data-i18n="d1.note"></p>
+      </div>
+    </section>
+
+    <!-- ======================= DEMO 2 · AGENT BUILDER =================== -->
+    <section id="builder" class="section">
+      <div class="wrap">
+        <p class="kicker accent" data-i18n="d2.kicker"></p>
+        <h2 class="section-title" data-i18n="d2.title"></h2>
+        <p class="section-lead" data-i18n="d2.lead"></p>
+
+        <div class="builder">
+          <form class="builder-form" id="builderForm" autocomplete="off">
+            <div class="presets">
+              <span class="field-label" data-i18n="d2.presetLabel"></span>
+              <div class="preset-btns" id="presetBtns"></div>
+            </div>
+
+            <label class="field">
+              <span class="field-label" data-i18n="d2.fName"></span>
+              <input id="bName" class="input mono" type="text" value="code-reviewer" />
+              <small class="hint" data-i18n="d2.hintName"></small>
+            </label>
+
+            <label class="field">
+              <span class="field-label" data-i18n="d2.fDesc"></span>
+              <input id="bDesc" class="input" type="text" />
+            </label>
+
+            <div class="field">
+              <span class="field-label" data-i18n="d2.fTools"></span>
+              <div class="chips" id="toolChips"></div>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label" data-i18n="d2.fMemory"></span>
+                <select id="bMemory" class="input mono"></select>
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="d2.fModel"></span>
+                <select id="bModel" class="input mono"></select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field-label" data-i18n="d2.fPrompt"></span>
+              <textarea id="bPrompt" class="input" rows="3"></textarea>
+            </label>
+
+            <label class="field">
+              <span class="field-label" data-i18n="d2.fUsage"></span>
+              <input id="bUsage" class="input" type="text" />
+            </label>
+          </form>
+
+          <figure class="code-card builder-preview">
+            <figcaption class="code-head">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+              <span class="code-path mono" id="bPath">~/.claude/agents/code-reviewer.md</span>
+              <span class="code-actions">
+                <button id="bCopy" class="mini-btn" type="button" data-i18n="d2.copy"></button>
+                <button id="bDownload" class="mini-btn" type="button" data-i18n="d2.download"></button>
+              </span>
+            </figcaption>
+            <pre class="code-body mono"><code id="bPreview"></code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =============================== FOOTER ============================= -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p data-i18n="footer.built"></p>
+      <div class="footer-links">
+        <a id="repoLink" href="#" data-i18n="footer.repo" target="_blank" rel="noopener">Source on GitHub</a>
+        <a href="#top" data-i18n="footer.toTop">↑ Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <p style="padding:1rem;text-align:center">This interactive page needs JavaScript enabled.</p>
+  </noscript>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/demos.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
